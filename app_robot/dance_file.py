@@ -42,6 +42,9 @@ if __name__ == '__main__':
         print(f"  Color {color} → {actions}")
 
     print()
-    print("Actions on RED tile  :", get_actions_for_color(act, 'R'))
-    print("Actions on BLUE tile :", get_actions_for_color(act, 'B'))
-    print("Actions on PINK tile :", get_actions_for_color(act, 'P'))
+    print("Actions on RED tile        :", get_actions_for_color(act, 'R'))
+    print("Actions on BLUE tile       :", get_actions_for_color(act, 'B'))
+    print("Actions on GREEN tile      :", get_actions_for_color(act, 'G'))
+    print("Actions on YELLOW tile     :", get_actions_for_color(act, 'Y'))
+    print("Actions on PINK tile       :", get_actions_for_color(act, 'P'))
+    print("Actions on LIGHT BLUE tile :", get_actions_for_color(act, 'LC'))
