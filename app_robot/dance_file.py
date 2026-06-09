@@ -3,14 +3,14 @@ def parse_dance_file(filepath):
     act = {}
     current_section = None
 
-    with open(filepath) as f:
+    with open(filepath, 'r', encoding='utf-8') as f:
         for line in f:
             line = line.strip()
 
             if not line or line.startswith('#'):
                 continue
 
-            if line == 'SEQ':
+            if line.startswith('SEQ'):
                 current_section = 'SEQ'
             elif line == 'ACT':
                 current_section = 'ACT'
@@ -18,9 +18,10 @@ def parse_dance_file(filepath):
                 seq.append(line)
             elif current_section == 'ACT':
                 parts = line.split()
-                color = parts[0]
-                actions = parts[1:]
-                act[color] = actions
+                if parts:
+                    color = parts[0]
+                    actions = parts[1:]
+                    act[color] = actions
 
     return seq, act
 
@@ -40,11 +41,3 @@ if __name__ == '__main__':
     print("=== ACT (actions per color) ===")
     for color, actions in act.items():
         print(f"  Color {color} → {actions}")
-
-    print()
-    print("Actions on RED tile        :", get_actions_for_color(act, 'R'))
-    print("Actions on BLUE tile       :", get_actions_for_color(act, 'B'))
-    print("Actions on GREEN tile      :", get_actions_for_color(act, 'G'))
-    print("Actions on YELLOW tile     :", get_actions_for_color(act, 'Y'))
-    print("Actions on PINK tile       :", get_actions_for_color(act, 'P'))
-    print("Actions on LIGHT BLUE tile :", get_actions_for_color(act, 'LC'))

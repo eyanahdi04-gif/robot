@@ -1,15 +1,10 @@
-# fichier de test 
-
-
-SEQ
-avancer
-tourner_gauche
-avancer
-reculer
-sauter
-tourner_droite
-
+SEQ 1
+1U
+1L
+2B
+2R
+1U
+1L
 ACT
-R sauter tourner_droite
-B reculer pause
-P faire_coucou bip_joyeux
+N ARU ALB XNG
+B XSD
