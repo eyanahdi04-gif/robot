@@ -25,8 +25,53 @@ class BattleServer:
         return self.battle_file.parse(path)
     
     def _register_routes(self):
+        self.app.add_url_rule(
+            "/", "root",
+            self._root,
+            methods=["GET"]
+        )
+
+        self.app.add_url_rule(
+            "/hello", "hello",
+            self._hello,
+            methods=["POST"]
+        )
+
+        self.app.add_url_rule(
+            "/bye", "bye",
+            self._bye,
+            methods=["POST"]
+        )
         
         pass
+    
+    def _root(self):
+        return self.VERSION, 200
+
+    def _hello(self):
+
+        rid = uuid.uuid4().hex[:6].upper()
+        self.scoreboard.register_robot(rid)
+ 
+        print(f"[HELLO] Nouveau robot enregistré : {rid}")
+        return rid, 200
+
+
+    def _bye(self):
+        data = request.get_json()
+ 
+        if not data or "rid" not in data:
+            return jsonify({"error": "rid manquant"}), 400
+ 
+        rid = data["rid"]
+ 
+        if not self.scoreboard.is_registered(rid):
+            return jsonify({"error": f"Robot {rid} inconnu"}), 403
+
+        self.scoreboard.unregister_robot(rid)
+ 
+        print(f"[BYE] Robot déconnecté : {rid}")
+        return "", 204
 
     def start(self):
         if self.running:
