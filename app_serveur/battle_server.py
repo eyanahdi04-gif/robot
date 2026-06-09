@@ -43,7 +43,17 @@ class BattleServer:
             methods=["POST"]
         )
         
-        pass
+        self.app.add_url_rule(
+            "/start", "start",
+            self._start,
+            methods=["POST"]
+        )
+
+        self.app.add_url_rule(
+            "/step", "step",
+            self._step,
+            methods=["POST"]
+        )
     
     def _root(self):
         return self.VERSION, 200
@@ -56,6 +66,72 @@ class BattleServer:
         print(f"[HELLO] Nouveau robot enregistré : {rid}")
         return rid, 200
 
+    def _start(self):
+ 
+        data = request.get_json()
+
+        if not data or "rid" not in data:
+            return jsonify({"error": "rid manquant"}), 400
+ 
+        rid = data["rid"]
+ 
+        if not self.scoreboard.is_registered(rid):
+            return jsonify({"error": f"Robot {rid} inconnu"}), 403
+ 
+        self.scoreboard.start_robot(rid)
+        mvs = self.battle_file.get_move_limit()
+ 
+        print(f"[START] Robot {rid} démarre — {mvs} mouvements à effectuer")
+        return str(mvs), 200
+  
+    def _step(self):
+ 
+        data = request.get_json()
+ 
+        if not data:
+            return jsonify({"error": "Aucune donnée reçue"}), 400
+        rid = data.get("rid", "")
+        col = data.get("col", "N")   
+        arm = data.get("arm", "")    
+        exp = data.get("exp", "")    
+
+        if not rid:
+            return jsonify({"error": "rid manquant"}), 400
+
+        if not self.scoreboard.is_registered(rid):
+            return jsonify({"error": f"Robot {rid} inconnu"}), 403
+
+        if not self.scoreboard.is_started(rid):
+            return jsonify({"error": "Robot non démarré, appeler /start d'abord"}), 403
+ 
+        move_limit    = self.battle_file.get_move_limit()
+        current_moves = self.scoreboard.get_move_count(rid)
+ 
+        if current_moves >= move_limit:
+            return jsonify({
+                "error": f"Limite de {move_limit} mouvements atteinte"
+            }), 403
+ 
+
+        if arm:
+            arm_list = [a.strip() for a in arm.replace("+", ",").split(",")]
+        else:
+            arm_list = []
+ 
+        actions = arm_list + ([exp] if exp else [])
+ 
+        points = self.battle_file.get_points(col, actions)
+ 
+        self.scoreboard.add_points(rid, points)
+        self.scoreboard.increment_moves(rid)
+ 
+        total = self.scoreboard.get_score(rid)
+ 
+        print(f"[STEP] {rid} | col={col} | arm={arm} | exp={exp} "
+              f"| points={points:+d} | total={total}")
+ 
+        return str(points), 200
+    
 
     def _bye(self):
         data = request.get_json()
@@ -94,7 +170,7 @@ class BattleServer:
 
     def stop(self):
         self.running = False
-        print("[BattleServer] Serveur arrêté")	
+        print("[BattleServer] Serveur arrêté")
 
 
 if __name__ == "__main__":
