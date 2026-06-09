@@ -5,11 +5,9 @@ class BattleFile:
     
  
     def __init__(self):
-        
+
         self.path = ""
- 
         self.move_limit = 0
- 
         self.rules = {}
  
 
