@@ -38,12 +38,6 @@ class BattleServer:
         )
 
         self.app.add_url_rule(
-            "/bye", "bye",
-            self._bye,
-            methods=["POST"]
-        )
-        
-        self.app.add_url_rule(
             "/start", "start",
             self._start,
             methods=["POST"]
@@ -54,6 +48,20 @@ class BattleServer:
             self._step,
             methods=["POST"]
         )
+
+        self.app.add_url_rule(
+            "/score", "score",
+            self._score,
+            methods=["GET"]
+        )
+
+        self.app.add_url_rule(
+            "/bye", "bye",
+            self._bye,
+            methods=["POST"]
+        )
+        
+        
     
     def _root(self):
         return self.VERSION, 200
@@ -132,6 +140,19 @@ class BattleServer:
  
         return str(points), 200
     
+    def _score(self):
+
+        rid = request.args.get("rid", "")
+ 
+        if not rid:
+            return jsonify({"error": "rid manquant"}), 400
+ 
+        if not self.scoreboard.is_registered(rid):
+            return jsonify({"error": f"Robot {rid} inconnu"}), 403
+ 
+        score = self.scoreboard.get_score(rid)
+        return str(score), 200
+    
 
     def _bye(self):
         data = request.get_json()
@@ -178,7 +199,15 @@ if __name__ == "__main__":
     server = BattleServer()
     server.load_battle_file("test.battle")
     server.start()
-    print("\nServeur sur http://localhost:5000")
+    print("\nServeur disponible sur http://localhost:5000")
+    print("Routes disponibles :")
+    print("  GET  /          → version du serveur")
+    print("  POST /hello     → enregistre un robot, retourne son ID")
+    print("  POST /start     → démarre chorégraphie, retourne MVS")
+    print("  POST /step      → envoie un pas, retourne les points")
+    print("  GET  /score     → score d'un robot (?rid=XXX)")
+    print("  POST /bye       → déconnecte un robot")
+    print("\nCtrl+C pour arrêter\n")
     try:
         while True:
             time.sleep(1)
