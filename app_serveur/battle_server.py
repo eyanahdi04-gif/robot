@@ -21,16 +21,19 @@ class BattleServer:
  
         self._register_routes()
 
+        self.log_callback = print
+ 
     def load_battle_file(self, path: str) -> bool:
         return self.battle_file.parse(path)
-    
+ 
     def _register_routes(self):
+ 
         self.app.add_url_rule(
             "/", "root",
             self._root,
             methods=["GET"]
         )
-
+ 
         self.app.add_url_rule(
             "/hello", "hello",
             self._hello,
@@ -60,6 +63,7 @@ class BattleServer:
             self._bye,
             methods=["POST"]
         )
+ 
         
         
     
@@ -71,7 +75,8 @@ class BattleServer:
         rid = uuid.uuid4().hex[:6].upper()
         self.scoreboard.register_robot(rid)
  
-        print(f"[HELLO] Nouveau robot enregistré : {rid}")
+        self.log_callback(f"[HELLO] Robot enregistré : {rid}")
+     
         return rid, 200
 
     def _start(self):
@@ -89,9 +94,9 @@ class BattleServer:
         self.scoreboard.start_robot(rid)
         mvs = self.battle_file.get_move_limit()
  
-        print(f"[START] Robot {rid} démarre — {mvs} mouvements à effectuer")
+        self.log_callback(f"[START] Robot {rid} démarre — {mvs} mouvements")
         return str(mvs), 200
-  
+ 
     def _step(self):
  
         data = request.get_json()
@@ -135,11 +140,10 @@ class BattleServer:
  
         total = self.scoreboard.get_score(rid)
  
-        print(f"[STEP] {rid} | col={col} | arm={arm} | exp={exp} "
-              f"| points={points:+d} | total={total}")
+        self.log_callback(f"[STEP] {rid} | col={col} | arm={arm} | exp={exp} | points={points:+d} | total={total}")
  
         return str(points), 200
-    
+ 
     def _score(self):
 
         rid = request.args.get("rid", "")
@@ -152,8 +156,7 @@ class BattleServer:
  
         score = self.scoreboard.get_score(rid)
         return str(score), 200
-    
-
+ 
     def _bye(self):
         data = request.get_json()
  
@@ -169,18 +172,17 @@ class BattleServer:
  
         print(f"[BYE] Robot déconnecté : {rid}")
         return "", 204
-
+ 
     def start(self):
         if self.running:
-            print("[BattleServer] Serveur déjà en cours d'exécution")
+            self.log_callback(f"[BYE] Robot déconnecté : {rid}")
             return
  
         self.running = True
         self.thread  = threading.Thread(target=self._run_server, daemon=True)
         self.thread.start()
         print(f"[BattleServer] Serveur démarré sur {self.host}:{self.port}")
-
-
+ 
     def _run_server(self):
         self.app.run(
             host=self.host,
@@ -192,13 +194,14 @@ class BattleServer:
     def stop(self):
         self.running = False
         print("[BattleServer] Serveur arrêté")
-
-
+ 
 if __name__ == "__main__":
     import time
+ 
     server = BattleServer()
     server.load_battle_file("test.battle")
     server.start()
+ 
     print("\nServeur disponible sur http://localhost:5000")
     print("Routes disponibles :")
     print("  GET  /          → version du serveur")
@@ -208,6 +211,7 @@ if __name__ == "__main__":
     print("  GET  /score     → score d'un robot (?rid=XXX)")
     print("  POST /bye       → déconnecte un robot")
     print("\nCtrl+C pour arrêter\n")
+ 
     try:
         while True:
             time.sleep(1)
