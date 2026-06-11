@@ -20,6 +20,8 @@ class BattleServer:
         self.thread       = None
  
         self._register_routes()
+
+        self.log_callback = print
  
     def load_battle_file(self, path: str) -> bool:
         return self.battle_file.parse(path)
@@ -70,7 +72,7 @@ class BattleServer:
         rid = uuid.uuid4().hex[:6].upper()
         self.scoreboard.register_robot(rid)
  
-        print(f"[HELLO] Nouveau robot enregistré : {rid}")
+        self.log_callback(f"[HELLO] Robot enregistré : {rid}")
         return rid, 200
 
     def _start(self):
@@ -88,7 +90,7 @@ class BattleServer:
         self.scoreboard.start_robot(rid)
         mvs = self.battle_file.get_move_limit()
  
-        print(f"[START] Robot {rid} démarre — {mvs} mouvements à effectuer")
+        self.log_callback(f"[START] Robot {rid} démarre — {mvs} mouvements")
         return str(mvs), 200
  
     def _step(self):
@@ -134,8 +136,7 @@ class BattleServer:
  
         total = self.scoreboard.get_score(rid)
  
-        print(f"[STEP] {rid} | col={col} | arm={arm} | exp={exp} "
-              f"| points={points:+d} | total={total}")
+        self.log_callback(f"[STEP] {rid} | col={col} | arm={arm} | exp={exp} | points={points:+d} | total={total}")
  
         return str(points), 200
  
@@ -170,7 +171,7 @@ class BattleServer:
  
     def start(self):
         if self.running:
-            print("[BattleServer] Serveur déjà en cours d'exécution")
+            self.log_callback(f"[BYE] Robot déconnecté : {rid}")
             return
  
         self.running = True
