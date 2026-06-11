@@ -1,3 +1,4 @@
+<img width="772" height="544" alt="image" src="https://github.com/user-attachments/assets/1a19d703-6eab-4df6-a6a3-fd672ca24db5" />
 # Little Dancer — Projet Robotique 3A Polytech
 
 Projet de programmation orienté robotique réalisé dans le cadre du cours de 3ème année à Polytech.

@@ -64,6 +64,9 @@ class BattleServer:
             methods=["POST"]
         )
  
+        
+        
+    
     def _root(self):
         return self.VERSION, 200
 
@@ -73,6 +76,7 @@ class BattleServer:
         self.scoreboard.register_robot(rid)
  
         self.log_callback(f"[HELLO] Robot enregistré : {rid}")
+     
         return rid, 200
 
     def _start(self):
